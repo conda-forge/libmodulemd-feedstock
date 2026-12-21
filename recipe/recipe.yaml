@@ -1,0 +1,137 @@
+schema_version: 1
+
+context:
+  version: "2.15.4"
+
+package:
+  name: libmodulemd
+  version: ${{ version }}
+
+source:
+  url: https://github.com/fedora-modularity/libmodulemd/releases/download/${{ version }}/modulemd-${{ version }}.tar.xz
+  sha256: f72adc9189eebc4861da1beb24330971e51b855898c913909d90ed57476be4f7
+
+build:
+  number: 1
+  # rpm-tools (librpmio) is only built for linux-64 and linux-aarch64
+  skip: not (linux and (x86_64 or aarch64))
+  # TODO: set dynamic_linking.overlinking_behavior: error once
+  # prefix-dev/rattler-build#3005 is fixed; rattler-build >=0.77 flags links
+  # to libraries shipped in this same package as overlinking.
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - pkgconf
+    - ninja
+  host:
+    # meson stays in host so that its python module finds the host python
+    # and installs the gi overrides into its site-packages
+    - meson
+    - help2man
+    - python
+    - glib
+    # gio-2.0.pc lists zlib in Requires.private; without zlib.pc g-ir-scanner
+    # cannot resolve the gio/gmodule flags and fails to link its dumper
+    - zlib
+    - yaml
+    - rpm-tools
+    - gobject-introspection
+    - pygobject
+  run:
+    - python
+    - pygobject
+    # rpm-tools has no run_exports; https://abi-laboratory.pro/index.php?view=timeline&l=rpm
+    - ${{ pin_compatible('rpm-tools', upper_bound='x.x') }}
+  ignore_run_exports:
+    from_package:
+      # only needed for gio-2.0.pc at build time, nothing links libz
+      - zlib
+  run_exports:
+    # SONAME is libmodulemd.so.2
+    - ${{ pin_subpackage('libmodulemd', upper_bound='x') }}
+
+tests:
+  - script:
+      - |
+        cat > test-module.yaml <<'EOF'
+        ---
+        document: modulemd
+        version: 2
+        data:
+          name: cftest
+          stream: "1.0"
+          version: 20261220000000
+          context: c0ffee42
+          summary: conda-forge test module
+          description: A minimal module stream used to test libmodulemd.
+          license:
+            module:
+              - MIT
+          dependencies:
+            - buildrequires:
+                platform: [f42]
+              requires:
+                platform: [f42]
+          components:
+            rpms:
+              bash:
+                rationale: Shell
+                ref: f42
+        ...
+        EOF
+      - |
+        cat > test_modulemd.py <<'EOF'
+        import sys
+
+        import gi
+
+        gi.require_version("Modulemd", "2.0")
+        from gi.repository import Modulemd  # noqa: E402
+
+        idx = Modulemd.ModuleIndex.new()
+        with open(sys.argv[1]) as f:
+            ok, failures = idx.update_from_string(f.read(), True)
+        assert ok, [f.get_gerror().message for f in failures]
+        assert idx.get_module_names() == ["cftest"], idx.get_module_names()
+
+        stream = idx.get_module("cftest").get_all_streams()[0]
+        assert stream.get_stream_name() == "1.0"
+        assert stream.get_rpm_component("bash").get_ref() == "f42"
+        # Round-trip through the emitter
+        assert "cftest" in idx.dump_to_string()
+        print("libmodulemd", Modulemd.get_version(), "OK")
+        EOF
+      - modulemd-validator --version | grep -F '${{ version }}'
+      - modulemd-validator test-module.yaml
+      - python test_modulemd.py test-module.yaml
+  - package_contents:
+      strict: true
+      lib:
+        - modulemd
+      include:
+        - modulemd-2.0/modulemd.h
+      bin:
+        - modulemd-validator
+      files:
+        - bin/modulemd-validator
+        - include/modulemd-2.0/**
+        - lib/libmodulemd.so*
+        - lib/pkgconfig/modulemd-2.0.pc
+        - lib/girepository-1.0/Modulemd-2.0.typelib
+        - lib/python*/site-packages/gi/overrides/**
+        - share/gir-1.0/Modulemd-2.0.gir
+        - share/man/man1/modulemd-validator.1
+
+about:
+  license: MIT
+  license_file: COPYING
+  summary: C Library for manipulating module metadata files
+  homepage: https://github.com/fedora-modularity/libmodulemd
+  repository: https://github.com/fedora-modularity/libmodulemd
+  documentation: https://github.com/fedora-modularity/libmodulemd#libmodulemd
+
+extra:
+  recipe-maintainers:
+    - chrisburr
