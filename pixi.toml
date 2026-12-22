@@ -5,7 +5,7 @@
 
 [workspace]
 name = "libmodulemd-feedstock"
-version = "2026.12.20"  # conda-smithy version used to generate this file
+version = "2026.12.21"  # conda-smithy version used to generate this file
 description = "Pixi configuration for conda-forge/libmodulemd-feedstock"
 authors = ["@conda-forge/libmodulemd"]
 channels = ["conda-forge"]
@@ -83,6 +83,15 @@ description = "Debug libmodulemd-feedstock with variant linux_64_python3.15.____
 [feature.build.tasks."inspect-linux_64_python3.15.____cp315"]
 cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_64_python3.15.____cp315.yaml"
 description = "List contents of libmodulemd-feedstock packages built for variant linux_64_python3.15.____cp315"
+[feature.build.tasks."build-linux_64_python3.15.____cp315t"]
+cmd = "rattler-build build --recipe recipe -m .ci_support/linux_64_python3.15.____cp315t.yaml --target-platform linux-64"
+description = "Build libmodulemd-feedstock with variant linux_64_python3.15.____cp315t directly (without setup scripts)"
+[feature.build.tasks."debug-linux_64_python3.15.____cp315t"]
+cmd = "rattler-build debug setup --recipe recipe -m .ci_support/linux_64_python3.15.____cp315t.yaml --target-platform linux-64"
+description = "Debug libmodulemd-feedstock with variant linux_64_python3.15.____cp315t directly (without setup scripts)"
+[feature.build.tasks."inspect-linux_64_python3.15.____cp315t"]
+cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_64_python3.15.____cp315t.yaml"
+description = "List contents of libmodulemd-feedstock packages built for variant linux_64_python3.15.____cp315t"
 [feature.build.tasks."build-linux_aarch64_python3.11.____cpython"]
 cmd = "rattler-build build --recipe recipe -m .ci_support/linux_aarch64_python3.11.____cpython.yaml --target-platform linux-aarch64"
 description = "Build libmodulemd-feedstock with variant linux_aarch64_python3.11.____cpython directly (without setup scripts)"
@@ -128,6 +137,15 @@ description = "Debug libmodulemd-feedstock with variant linux_aarch64_python3.15
 [feature.build.tasks."inspect-linux_aarch64_python3.15.____cp315"]
 cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_aarch64_python3.15.____cp315.yaml"
 description = "List contents of libmodulemd-feedstock packages built for variant linux_aarch64_python3.15.____cp315"
+[feature.build.tasks."build-linux_aarch64_python3.15.____cp315t"]
+cmd = "rattler-build build --recipe recipe -m .ci_support/linux_aarch64_python3.15.____cp315t.yaml --target-platform linux-aarch64"
+description = "Build libmodulemd-feedstock with variant linux_aarch64_python3.15.____cp315t directly (without setup scripts)"
+[feature.build.tasks."debug-linux_aarch64_python3.15.____cp315t"]
+cmd = "rattler-build debug setup --recipe recipe -m .ci_support/linux_aarch64_python3.15.____cp315t.yaml --target-platform linux-aarch64"
+description = "Debug libmodulemd-feedstock with variant linux_aarch64_python3.15.____cp315t directly (without setup scripts)"
+[feature.build.tasks."inspect-linux_aarch64_python3.15.____cp315t"]
+cmd = "inspect_artifacts --recipe-dir recipe -m .ci_support/linux_aarch64_python3.15.____cp315t.yaml"
+description = "List contents of libmodulemd-feedstock packages built for variant linux_aarch64_python3.15.____cp315t"
 
 [environments]
 build = ["build"]
